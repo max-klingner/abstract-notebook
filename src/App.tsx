@@ -87,11 +87,9 @@ export default function App() {
 
   const {
     creds,
-    syncNow,
+    sync,
     refreshCreds,
     syncState,
-    setSyncState,
-    dirty,
     pairStatus,
     setPairStatus,
     revoked,
@@ -440,10 +438,8 @@ export default function App() {
       <SettingsPanel
         data={data}
         synced={creds !== null}
-        syncNow={syncNow}
+        sync={sync}
         syncState={syncState}
-        setSyncState={setSyncState}
-        dirty={dirty}
         importBoard={importBoard}
       />
       <DevicesPanel creds={creds} onCredsChanged={refreshCreds} />

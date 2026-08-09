@@ -96,10 +96,12 @@ export async function syncOnce(local: Data, creds: SyncCreds): Promise<Data> {
   let merged = merge(local, JSON.parse(board));
 
   for (let attempt = 0; attempt < 3; attempt++) {
+    let strMerged = JSON.stringify(merged);
+    if (strMerged === board) return merged;
     const put = await fetch("/api/board", {
       method: "PUT",
       headers: { ...auth, "Content-Type": "application/json" },
-      body: JSON.stringify({ rev, board: JSON.stringify(merged) }),
+      body: JSON.stringify({ rev, board: strMerged }),
     });
     if (put.ok) return merged;
     if (put.status !== 409) await assertOk(put, "sync failed"); // always throws
