@@ -449,11 +449,20 @@ export default function App() {
         tags={data.tags}
         camera={camera}
       />
-      {(pairStatus === "pairing" || pairStatus === "error" || revoked) && (
+      {(pairStatus === "pairing" ||
+        pairStatus === "error" ||
+        revoked ||
+        syncState === "error") && (
         <button
           onClick={() => {
-            setPairStatus("none");
-            setRevoked(false);
+            // the pairing/revoked notices are dismissible; a sync failure is
+            // an ongoing condition, so tapping it retries instead
+            if (pairStatus !== "none" || revoked) {
+              setPairStatus("none");
+              setRevoked(false);
+            } else {
+              void sync();
+            }
           }}
           className="fixed bottom-3 left-1/2 z-20 -translate-x-1/2 cursor-pointer rounded-md border
             border-ink/15 bg-surface px-4 py-2 text-sm text-ink/80 shadow-md shadow-black/30"
@@ -462,7 +471,9 @@ export default function App() {
             ? "Pairing this device…"
             : pairStatus === "error"
               ? "That pairing link is invalid or expired"
-              : "This device was removed from its sync group — syncing is off"}
+              : revoked
+                ? "This device was removed from its sync group — syncing is off"
+                : "Sync failed — tap to retry"}
         </button>
       )}
       <ContextMenu req={menuReq} close={() => setMenuReq(null)} />

@@ -25,3 +25,5 @@ dist-ssr
 
 # Database
 server/data.db
+
+REFERENCE.md

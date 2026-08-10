@@ -47,14 +47,18 @@ export function useSync(data: Data, update: (fn: (d: Data) => Data) => void) {
       const c =
         loadCreds() ?? (await startGroup(dataRef.current, defaultDeviceName()));
       setCreds(c);
-      const merged = await syncOnce(dataRef.current, c);
-      // merge into whatever is current rather than replacing — edits made
-      // while the network round-trip was in flight must survive
+
+      const pushed = dataRef.current;
+      const serverState = await syncOnce(pushed, c);
+
+      // only claim we're in sync if nothing was edited mid-flight; otherwise
+      // leave syncedRef stale so the edit effect schedules another round
       update((d) => {
-        const next = merge(d, merged);
-        syncedRef.current = next;
+        const next = merge(d, serverState);
+        syncedRef.current = d === pushed ? next : null;
         return next;
       });
+
       setSyncState("idle");
       backoffUntilRef.current = null;
       return true;
