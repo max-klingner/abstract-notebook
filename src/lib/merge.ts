@@ -7,15 +7,13 @@ import {
   regionKey,
 } from "./store";
 
-// deterministic "newer wins": timestamp first, then a stable tiebreak so
-// merge(a, b) and merge(b, a) always pick the same winner
+// deterministic, merge(a, b) and merge(b, a) always pick the same winner
 const newer = <T extends { updatedAt: number }>(x: T, y: T): T => {
   if (x.updatedAt !== y.updatedAt) return x.updatedAt > y.updatedAt ? x : y;
   return JSON.stringify(x) <= JSON.stringify(y) ? x : y;
 };
 
-// union of one entity kind from both boards: newest version per key wins,
-// then anything deleted more recently than it was last touched is dropped
+// union of one entity kind from both boards
 function mergeKind<T extends { updatedAt: number }>(
   as: T[],
   bs: T[],

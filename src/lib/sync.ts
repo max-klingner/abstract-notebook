@@ -20,8 +20,7 @@ const authHeaders = (creds: SyncCreds) => ({
   Authorization: `Bearer ${creds.deviceId}:${creds.token}`,
 });
 
-// thrown when the server no longer recognizes this device — it was removed
-// from its group, or the group was deleted
+// thrown when the server doesn't recognizes this device
 export class RevokedError extends Error {
   constructor() {
     super("this device is no longer part of a sync group");
@@ -29,7 +28,7 @@ export class RevokedError extends Error {
   }
 }
 
-// dead credentials are never worth retrying, so a 401 forgets them here
+// don't retry dead credentials
 const assertOk = async (res: Response, fallback: string) => {
   if (res.status === 401) {
     clearCreds();
@@ -41,8 +40,7 @@ const assertOk = async (res: Response, fallback: string) => {
   }
 };
 
-// browsers hide the machine's real name (fingerprinting), so derive a
-// readable label from the user agent — a "device" is one browser anyway
+// best we can do with user agent
 export const defaultDeviceName = (): string => {
   const ua = navigator.userAgent;
   const os = /iPhone/.test(ua)
@@ -105,10 +103,10 @@ export async function syncOnce(local: Data, creds: SyncCreds): Promise<Data> {
     });
     if (put.ok) return merged;
     if (put.status !== 409) await assertOk(put, "sync failed"); // always throws
-    ({ rev, board } = await put.json()); // someone beat us — take their state,
-    merged = merge(merged, JSON.parse(board)); // fold it in, go again
+    ({ rev, board } = await put.json()); // someone beat us so take their state
+    merged = merge(merged, JSON.parse(board)); // add it and go again
   }
-  return merged; // gave up pushing after 3 races; local state is still correct
+  return merged; // gave up pushing after 3 races, local state is still good
 }
 
 export type Pairing = { pairingId: string; secret: string; expiresAt: number };
@@ -174,8 +172,6 @@ export async function removeDevice(
   await assertOk(res, "could not remove device");
 }
 
-// leaving as the last device: delete the group and the server's copy of the
-// board, then forget the credentials. The local board is untouched.
 export async function deleteGroup(creds: SyncCreds): Promise<void> {
   const res = await fetch("/api/groups", {
     method: "DELETE",

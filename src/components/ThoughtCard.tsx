@@ -26,9 +26,7 @@ const todoBackdrop = (text: string) =>
     ];
   });
 
-// memo: cards skip re-rendering while the camera moves or other thoughts
-// change — all props except `t`, `focused` and `linkFrom` must stay
-// identity-stable across App renders for that to hold
+// cards skip re-rendering while the camera moves or other thoughts
 export default memo(function ThoughtCard({
   t,
   focused,
@@ -71,11 +69,11 @@ export default memo(function ThoughtCard({
           if (linkFrom.id !== t.id)
             createLink(linkFrom.id, t.id, linkFrom.dx, linkFrom.dy);
           setLinkFrom(null);
-          return; // No drag, no capture
+          return; // no drag, no captre
         }
         if (focused) return;
         if (drag.current !== null) return;
-        e.currentTarget.setPointerCapture(e.pointerId); // Route future point events to this div so cursor cant outrun it
+        e.currentTarget.setPointerCapture(e.pointerId); // route future point events here so cursor cant outrun it
         drag.current = {
           id: e.pointerId,
           px: e.clientX,

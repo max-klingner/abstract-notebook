@@ -6,7 +6,7 @@ export type Thought = {
   x: number;
   y: number;
   text: string;
-  createdAt: number; // Epoch ms, convert to Date at UI edge
+  createdAt: number; // epoch ms
   updatedAt: number;
 };
 
@@ -30,8 +30,8 @@ export type Region = {
   tagId: string;
   x: number; // x & y are top left coords
   y: number;
-  w: number; // Width
-  h: number; // Height
+  w: number; // width
+  h: number; // height
   updatedAt: number;
 };
 

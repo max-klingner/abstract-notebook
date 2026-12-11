@@ -1,3 +1,5 @@
+// AI Written
+
 import { describe, expect, it } from "vitest";
 import { merge } from "./merge";
 import {
@@ -54,8 +56,7 @@ const region = (id: string, tagId: string, updatedAt: number): Region => ({
   updatedAt,
 });
 
-// every scenario must merge the same in both directions (commutativity) —
-// if the devices disagreed on the outcome they would ping-pong forever
+// every scenario must merge the same in both directions
 const mergeBoth = (a: Data, b: Data): Data => {
   const ab = merge(a, b);
   const ba = merge(b, a);

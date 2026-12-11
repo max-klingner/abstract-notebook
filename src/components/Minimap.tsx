@@ -2,8 +2,6 @@ import { useEffect, useState } from "react";
 import { collectTodos } from "../lib/todos";
 import { type Thought, type Region, type Tag } from "../lib/store";
 
-// rough world-size estimate for a thought: menlo text-sm metrics plus box padding.
-// only the minimap needs sizes, so an estimate beats measuring the DOM
 const approxBox = (t: Thought) => {
   const lines = t.text.split("\n");
   const longest = lines.reduce((n, l) => Math.max(n, l.length), 0);

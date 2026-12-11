@@ -12,7 +12,7 @@ import { type Data, loadData, saveData } from "./store";
 export function useData() {
   const [data, setData] = useState<Data>(loadData);
 
-  // Updates 'extra local' state with function passed in, and saves to local storage
+  // updates the extra local state with function passed in and saves to local storage
   const update = useCallback(
     (fn: (d: Data) => Data) =>
       setData((d) => {
@@ -23,8 +23,6 @@ export function useData() {
     [],
   );
 
-  // Created once, so memoized components (ThoughtCard) receiving these as
-  // props keep the same function identities across renders
   const actions = useMemo(
     () => ({
       importBoard: (raw: string): boolean => {
@@ -154,7 +152,6 @@ export function useData() {
         const id = newId();
         update((d) => ({
           ...d,
-          // TODO connect this to the lib/colors source of truth for default
           tags: [
             ...d.tags,
             {

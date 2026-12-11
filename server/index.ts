@@ -39,8 +39,7 @@ app.post("/api/groups", async (c) => {
   return c.json({ groupId, deviceId, token });
 });
 
-// leaving as the last device: destroy the group and its server-side copy.
-// per-route middleware, since POST /api/groups must stay public
+// if you leave as the last device then destroy the group and its server-side copy.
 app.delete("/api/groups", requireDevice, (c) => {
   const groupId = c.get("groupId");
   deletePairingsForGroup.run(groupId);
@@ -89,7 +88,6 @@ app.post("/api/pairings/redeem", async (c) => {
     tokenMatches(secret, p.secret_hash);
   if (!valid) return c.json({ error: "invalid or expired pairing" }, 400);
 
-  // claim it atomically — two devices racing the same link can't both win
   if (usePairing.run(Date.now(), pairingId).changes !== 1)
     return c.json({ error: "invalid or expired pairing" }, 400);
 

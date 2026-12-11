@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 
-// closes an open popover/menu on outside-press or Escape.
-// attach the returned ref to the container element.
+// closes an open popover/menu on outside-press or esc.
+// attach the returned ref to the container element
 export function useDismiss<T extends HTMLElement>(open: boolean, onClose: () => void) {
   const ref = useRef<T>(null);
   const onCloseRef = useRef(onClose);

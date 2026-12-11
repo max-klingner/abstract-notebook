@@ -38,8 +38,7 @@ export default function App() {
   const [menuReq, setMenuReq] = useState<MenuReq | null>(null);
 
   const [camera, setCamera] = useState({ x: 0, y: 0, zoom: 0.5 });
-  // mirror of camera.zoom for ThoughtCard's drag math — reading zoom through
-  // a ref keeps camera changes from re-rendering every memoized card
+  // reading zoom through a ref keeps camera changes from re-rendering every memoized card
   const zoomRef = useRef(camera.zoom);
   zoomRef.current = camera.zoom;
   const flyRaf = useRef<number | null>(null);
@@ -119,7 +118,7 @@ export default function App() {
     <main
       className={`touch-none relative w-screen h-dvh overflow-hidden bg-board select-none ${selectedTag ? "cursor-crosshair" : ""}`}
       onDoubleClick={(e) => {
-        if (e.target !== e.currentTarget) return; // Ignore double clicks on thoughts
+        if (e.target !== e.currentTarget) return; // ignore thought double clicks
         const rect = e.currentTarget.getBoundingClientRect();
         const { x, y } = screenToWorld(
           e.clientX - rect.left,
@@ -145,14 +144,14 @@ export default function App() {
         e.currentTarget.setPointerCapture(e.pointerId);
         if (touches.current.size === 2) {
           pan.current = null;
-          lp.end(); // second finger means pinch, not hold
+          lp.end(); // second finger means pinch
           return;
         }
         pan.current = { px: e.clientX, py: e.clientY };
         const { clientX, clientY, pointerId } = e;
         lp.begin(e, () => {
           pan.current = null;
-          touches.current.delete(pointerId); // this finger is now the menu's, not the camera's
+          touches.current.delete(pointerId); // this finger is for the menu not the camera
           const p = screenToWorld(clientX, clientY);
           const hit = [...data.regions]
             .reverse()
@@ -455,8 +454,7 @@ export default function App() {
         syncState === "error") && (
         <button
           onClick={() => {
-            // the pairing/revoked notices are dismissible; a sync failure is
-            // an ongoing condition, so tapping it retries instead
+            // the pairing/revoked notices are dismissible
             if (pairStatus !== "none" || revoked) {
               setPairStatus("none");
               setRevoked(false);

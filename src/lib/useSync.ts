@@ -26,13 +26,11 @@ export function useSync(data: Data, update: (fn: (d: Data) => Data) => void) {
   const [syncState, setSyncState] = useState<SyncState>("idle");
   const [revoked, setRevoked] = useState(false);
 
-  // live mirror of the board, so long-lived callbacks (the pairing listener
-  // below) never push a snapshot captured at mount
+  // mirror of the board so callbacks never push a snapshot captured at mount
   const dataRef = useRef(data);
   dataRef.current = data;
 
-  // the exact board object last reconciled with the server — every edit makes
-  // a new object, so identity alone tells us whether changes are unpushed
+  // the exact board object last resolved with server
   const syncedRef = useRef<Data | null>(null);
   const thingsNotSynced = creds !== null && data !== syncedRef.current;
 
@@ -51,8 +49,7 @@ export function useSync(data: Data, update: (fn: (d: Data) => Data) => void) {
       const pushed = dataRef.current;
       const serverState = await syncOnce(pushed, c);
 
-      // only claim we're in sync if nothing was edited mid-flight; otherwise
-      // leave syncedRef stale so the edit effect schedules another round
+      // only claim were in sync if nothing was edited mid flight
       update((d) => {
         const next = merge(d, serverState);
         syncedRef.current = d === pushed ? next : null;
@@ -63,9 +60,6 @@ export function useSync(data: Data, update: (fn: (d: Data) => Data) => void) {
       backoffUntilRef.current = null;
       return true;
     } catch (e) {
-      // removed from the group (or the group is gone): sync.ts already threw
-      // the credentials away, so fall back to "not syncing" instead of
-      // retrying forever against a server that doesn't know us
       if (e instanceof RevokedError) {
         setCreds(null);
         syncedRef.current = null;
@@ -111,16 +105,11 @@ export function useSync(data: Data, update: (fn: (d: Data) => Data) => void) {
     setSyncState("idle");
   };
 
-  // redeem a #pair=... link, whether it arrives with a page load or is pasted
-  // into an already-open page (a fragment-only navigation never remounts)
+  // redeem a #pair=... link
   useEffect(() => {
     const tryPair = () => {
       const pairing = readPairingFromUrl();
       if (pairing === null) return;
-      // scrub before any await: invites are single-use, so a lingering fragment
-      // would retry a burned link on reload — and it keeps the secret out of
-      // the address bar and history. Also makes StrictMode's second run a no-op.
-      // (replaceState deliberately does not fire hashchange, so no loop.)
       history.replaceState(null, "", location.pathname + location.search);
       if (
         loadCreds() !== null &&
@@ -147,13 +136,13 @@ export function useSync(data: Data, update: (fn: (d: Data) => Data) => void) {
       })();
     };
 
-    tryPair(); // fresh load carrying a fragment
+    tryPair(); // fresh load with a fragment
     window.addEventListener("hashchange", tryPair); // pasted into an open page
     return () => window.removeEventListener("hashchange", tryPair);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // listeners for auto-syncing
+  // listeners for auto syncing
   useEffect(() => {
     maybeSync();
 

@@ -11,7 +11,7 @@ export const fmtRelative = (epochMs: number): string => {
   return `${d} day${d === 1 ? "" : "s"} ago`;
 };
 
-// creation stamp, e.g. "Jul 5 · 14:32"
+// creation stamp: "Jul 5 · 14:32"
 export const fmtStamp = (epochMs: number): string => {
   const d = new Date(epochMs);
   return `${MONTHS[d.getMonth()]} ${d.getDate()} · ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;

@@ -3,17 +3,12 @@ import { useMemo, useRef } from "react";
 const HOLD_MS = 450;
 const DRIFT_PX = 8; // finger jitter allowed before the hold is canceled
 
-// works for both React and native pointer events — we only need these fields
+// works for both react and native pointer events
 type PressEvent = { clientX: number; clientY: number; pointerType: string };
 
-// Long-press ("touch right-click") detection.
-// begin() from onPointerDown with what should happen when the hold fires,
-// move() from onPointerMove, end() from onPointerUp / onPointerCancel.
 export function useLongPress() {
   const hold = useRef<{ timer: number; x: number; y: number } | null>(null);
 
-  // one object created once, so memoized components can take it as a prop
-  // without their prop equality breaking every render
   return useMemo(() => {
     const end = () => {
       if (hold.current !== null) clearTimeout(hold.current.timer);

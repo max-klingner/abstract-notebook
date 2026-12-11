@@ -12,8 +12,6 @@ import {
   type SyncCreds,
 } from "../lib/sync";
 
-// Shows who is in this device's sync group, and hands out pairing links.
-// Talks to sync.ts directly — nothing here touches board state.
 export default function DevicesPanel({
   creds,
   onCredsChanged,
